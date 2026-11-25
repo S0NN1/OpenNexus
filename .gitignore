@@ -1,0 +1,11 @@
+/target
+**/__pycache__/
+**/.pytest_cache/
+*.png.new
+/hwcheck-out/
+
+# Local "impeccable" design-tool install (per-developer, not part of OpenNexus)
+/.github/skills/impeccable/
+/.github/agents/impeccable-*.agent.md
+/.github/hooks/impeccable.json
+/.claude/skills/impeccable/

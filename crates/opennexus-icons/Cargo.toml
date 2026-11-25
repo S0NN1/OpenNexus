@@ -1,0 +1,17 @@
+[package]
+name = "opennexus-icons"
+description = "OpenNexus built-in icon pack (Tabler outline, MIT) and its rasterizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+# Used by the studio and xtask only; never by the daemon (it reads the PNGs this writes).
+[dependencies]
+resvg = { version = "0.50.0", default-features = false }
+
+[dev-dependencies]
+opennexus-pack = { path = "../opennexus-pack" }

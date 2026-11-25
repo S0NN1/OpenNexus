@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into OpenNexus.app's Info.plist by cargo-packager (Packager.toml, [macos]). -->
+<plist version="1.0">
+<dict>
+	<!-- Without it macOS denies the Now Playing widget's Apple events to Spotify/Music without asking. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>OpenNexus reads the current track from Spotify or Music and sends play/pause and skip for the Now Playing widget.</string>
+	<!-- Without it macOS refuses connections to the local network (Home Assistant, MQTT, OBS on
+	     another machine) with "No route to host" and never asks. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>OpenNexus connects to the devices and servers you add as connections, such as Home Assistant, an MQTT broker or OBS on another computer.</string>
+</dict>
+</plist>

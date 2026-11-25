@@ -1,0 +1,136 @@
+# Starter profile: a tour of what the strip can do. Swipe to change screen.
+# Each [[screen]] is a page; each [[screen.element]] takes `size` slots (1..=6) of the
+# 6-slot strip. The studio edits this file for you; the fields are defined in
+# crates/opennexus-core/src/config.rs.
+schema_version = 1
+name = "Default"
+
+# Home: a background plugin (Aurora) behind see-through buttons, the clock and whatever
+# is playing.
+[[screen]]
+name = "Home"
+button_opacity = 0.45
+
+[screen.background]
+plugin = "aurora"
+settings = { from = "#1d2b6b", to = "#5b1d5e", speed = "calm" }
+
+[[screen.element]]
+kind = "widget"
+size = 2
+plugin = "clock"
+settings = { date = true }
+
+# Now Playing: tap = play/pause, hold = next track. Any player (or "spotify").
+[[screen.element]]
+kind = "widget"
+size = 3
+plugin = "now-playing"
+settings = { source = "" }
+
+# Tap to dim the strip for the night, hold to bring it back.
+[[screen.element]]
+kind = "button"
+label = { text = "Night", size = "s" }
+icon = { image = "icon-moon.png", color = "#ffffff", size = "l" }
+on_tap = { action = "brightness", value = 15 }
+on_hold = { action = "brightness", value = 80 }
+
+# Media: icon-only controls.
+[[screen]]
+name = "Media"
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-player-track-prev.png", color = "#ffffff", size = "l" }
+on_tap = { action = "media", key = "prev" }
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-player-play.png", color = "#ffffff", size = "l" }
+accent = "#7f96ff"
+on_tap = { action = "media", key = "play_pause" }
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-player-track-next.png", color = "#ffffff", size = "l" }
+on_tap = { action = "media", key = "next" }
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-volume-2.png", color = "#ffffff", size = "l" }
+on_tap = { action = "media", key = "volume_down" }
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-volume.png", color = "#ffffff", size = "l" }
+on_tap = { action = "media", key = "volume_up" }
+
+[[screen.element]]
+kind = "button"
+icon = { image = "icon-volume-off.png", color = "#ffffff", size = "l" }
+on_tap = { action = "media", key = "mute" }
+
+# Apps: one tap opens each (links work on every OS). Point them at your own apps in the
+# studio, or use "Launch app" instead.
+[[screen]]
+name = "Apps"
+
+[[screen.element]]
+kind = "button"
+label = { text = "Spotify", size = "s" }
+icon = { image = "icon-brand-spotify.png", color = "#ffffff" }
+accent = "#1ed760"
+on_tap = { action = "url", url = "spotify:" }
+
+[[screen.element]]
+kind = "button"
+label = { text = "Discord", size = "s" }
+icon = { image = "icon-brand-discord.png", color = "#ffffff" }
+accent = "#5865f2"
+on_tap = { action = "url", url = "discord://" }
+
+[[screen.element]]
+kind = "button"
+label = { text = "Steam", size = "s" }
+icon = { image = "icon-brand-steam.png", color = "#ffffff" }
+accent = "#66c0f4"
+on_tap = { action = "url", url = "steam://open/main" }
+
+[[screen.element]]
+kind = "button"
+label = { text = "YouTube", size = "s" }
+icon = { image = "icon-brand-youtube.png", color = "#ffffff" }
+accent = "#ff3b30"
+on_tap = { action = "url", url = "https://www.youtube.com" }
+
+[[screen.element]]
+kind = "button"
+label = { text = "Twitch", size = "s" }
+icon = { image = "icon-brand-twitch.png", color = "#ffffff" }
+accent = "#9146ff"
+on_tap = { action = "url", url = "https://www.twitch.tv" }
+
+[[screen.element]]
+kind = "button"
+label = { text = "GitHub", size = "s" }
+icon = { image = "icon-brand-github.png", color = "#ffffff" }
+accent = "#f2a93b"
+on_tap = { action = "url", url = "https://github.com/S0NN1/OpenNexus" }
+
+# System: live sensors (built-in "sensors" plugin) with history graphs. Sensor ids:
+# cpu.usage, mem.usage, mem.used, gpu0.usage, gpu0.temp, gpu0.mem, temp.<name>.
+[[screen]]
+name = "System"
+
+[[screen.element]]
+kind = "widget"
+size = 3
+plugin = "sensors"
+settings = { sensor = "cpu.usage", color = "#7f96ff" }
+
+[[screen.element]]
+kind = "widget"
+size = 3
+plugin = "sensors"
+settings = { sensor = "mem.usage", color = "#30d158" }

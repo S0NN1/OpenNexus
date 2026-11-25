@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/opennexus-protocol",
+    "crates/opennexus-device",
+    "crates/opennexus-core",
+    "crates/opennexus-render",
+    "crates/opennexus-platform",
+    "crates/opennexusd",
+    "crates/opennexus-plugin-sdk",
+    "crates/opennexus-plugin-host",
+    "crates/opennexus-pack",
+    "crates/opennexus-icons",
+    "crates/opennexus-providers",
+    "crates/opennexus-theme",
+    "crates/opennexus-ipc",
+    "crates/opennexus-report",
+    "crates/opennexus-connectors",
+    "crates/opennexus-studio",
+    "plugins/clock",
+    "plugins/sensors",
+    "plugins/now-playing",
+    "plugins/aurora",
+    "plugins/value",
+    "tests/plugins/hostile",
+    "xtask",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/S0NN1/OpenNexus"
+
+[workspace.dependencies]
+opennexus-protocol = { path = "crates/opennexus-protocol" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

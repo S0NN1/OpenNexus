@@ -1,0 +1,31 @@
+id = "aurora"
+name = "Aurora"
+version = "0.1.0"
+api = "0.1"
+description = "Slow waves of colour across the whole strip, behind your buttons"
+kinds = ["background"]
+capabilities = []
+
+[[settings]]
+key = "from"
+label = "First colour"
+type = "color"
+default = "#1b2a6b"
+
+[[settings]]
+key = "to"
+label = "Second colour"
+type = "color"
+default = "#6b1b5e"
+
+[[settings]]
+key = "speed"
+label = "Speed"
+type = "choice"
+default = "calm"
+choices = [
+    { value = "still", label = "Still" },
+    { value = "calm", label = "Calm" },
+    { value = "lively", label = "Lively" },
+]
+help = "Reduce motion keeps it still"

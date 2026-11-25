@@ -1,0 +1,42 @@
+﻿[package]
+name = "opennexus-platform"
+description = "Small, audited OS FFI shims for OpenNexus (the only crate allowed to use unsafe)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+# `open_folder` off Windows (on Windows it runs explorer.exe itself).
+[target.'cfg(not(windows))'.dependencies]
+open = "5.4.5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_Registry",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Linux: desktop preferences (reduced motion) through the XDG portal; zbus is already in
+# both binaries for MPRIS and the tray.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io"] }
+
+# macOS: foreground app (CGWindowList), tray event loop (NSApplication), reduce motion.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSGraphicsContext", "NSResponder", "NSRunningApplication"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFDictionary", "CFNumber", "CFPreferences", "CFRunLoop", "CFString"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSAppleEventDescriptor", "NSAppleScript", "NSDate", "NSDictionary", "NSGeometry", "NSRunLoop", "NSString", "NSValue"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGWindow"] }
+# Fast frame upload: queued asynchronous HID output reports (see `HidOutput`).
+objc2-io-kit = { version = "0.3.2", default-features = false, features = ["std", "hid", "libc"] }
+libc = "0.2"
+# `reset_hid_manager` calls into the hidapi C library this crate links (same build as opennexus-device).
+hidapi = { version = "2.6.7", features = ["macos-shared-device"] }

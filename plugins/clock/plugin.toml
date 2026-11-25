@@ -1,0 +1,45 @@
+id = "clock"
+name = "Clock"
+version = "0.1.0"
+api = "0.1"
+description = "Time with optional seconds, blinking colon and date"
+min_slots = 1
+max_slots = 6
+capabilities = ["clock"]
+
+[[settings]]
+key = "format"
+label = "Time format"
+type = "choice"
+default = "24h"
+choices = [{ value = "24h", label = "24-hour" }, { value = "12h", label = "12-hour" }]
+
+[[settings]]
+key = "seconds"
+label = "Show seconds"
+type = "switch"
+default = false
+
+[[settings]]
+key = "date"
+label = "Show date"
+type = "switch"
+default = true
+
+[[settings]]
+key = "blink"
+label = "Blinking colon"
+type = "switch"
+default = true
+
+[[settings]]
+key = "color"
+label = "Time colour"
+type = "color"
+default = "#f2f2f7"
+
+[[settings]]
+key = "date_color"
+label = "Date colour"
+type = "color"
+default = "#8e8e93"

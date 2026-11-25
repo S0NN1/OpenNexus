@@ -1,0 +1,29 @@
+[package]
+name = "opennexus-providers"
+description = "Host data providers for OpenNexus plugins: clock, system sensors"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+log = "0.4.35"
+nvml-wrapper = "0.13.0"
+sysinfo = { version = "0.40.4", default-features = false, features = ["system", "component"] }
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62.2", features = ["Media_Control", "Foundation", "Storage_Streams"] }
+opennexus-platform = { path = "../opennexus-platform" }
+
+# macOS: Spotify and Music over in-process AppleScript (the platform shim).
+[target.'cfg(target_os = "macos")'.dependencies]
+opennexus-platform = { path = "../opennexus-platform" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+url = "2.5.8"
+zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io"] }

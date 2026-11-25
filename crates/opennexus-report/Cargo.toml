@@ -1,0 +1,15 @@
+[package]
+name = "opennexus-report"
+description = "OpenNexus problem reports: a redacted zip of logs and system facts, and a prefilled GitHub issue link"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+opennexus-core = { path = "../opennexus-core" }
+opennexus-pack = { path = "../opennexus-pack" }
+directories = "6.0.0"

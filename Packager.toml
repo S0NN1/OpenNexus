@@ -1,0 +1,72 @@
+# Release packages, built with cargo-packager 0.11.8 (`cargo install cargo-packager --locked`):
+#
+#   cargo packager -c Packager.toml --release
+#
+# Always pass -c: without it cargo-packager globs **/packager.toml and also packages every
+# git worktree under .claude/worktrees/ (with that worktree's icons and sources).
+#
+# Windows: NSIS setup (per-user install, starts opennexusd and registers it at login).
+# Linux:   .deb (with the udev rule; run packaging/linux/add-deb-postinst.sh on it afterwards) and AppImage.   macOS: .app and .dmg (unsigned).
+# Packages land in target/packages/. See docs/packaging.md.
+
+name = "opennexus"
+productName = "OpenNexus"
+identifier = "io.github.s0nn1.opennexus"
+# Keep in sync with [workspace.package] version in Cargo.toml.
+version = "1.0.0"
+description = "Open-source companion app for the iCUE Nexus touch strip. Not affiliated with Corsair."
+longDescription = "OpenNexus drives the 640x48 iCUE Nexus touch strip without iCUE: a small background daemon (opennexusd) renders screens of buttons and widgets, handles taps, holds and swipes, and runs sandboxed WebAssembly widget plugins such as Clock, Sensors and Now Playing. OpenNexus Studio edits the screens. The package installs a udev rule that gives the logged-in user access to the strip."
+homepage = "https://github.com/S0NN1/OpenNexus"
+publisher = "OpenNexus"
+authors = ["OpenNexus contributors"]
+licenseFile = "LICENSE"
+category = "Utility"
+# Not a glob: cargo-packager's .icns writer has no 1024 px @1x slot (only 512@2x) and fails on
+# icon-1024.png. The 1024 master stays for cargo xtask app-icons and the README.
+icons = [
+  "packaging/icons/icon-16.png",
+  "packaging/icons/icon-24.png",
+  "packaging/icons/icon-32.png",
+  "packaging/icons/icon-48.png",
+  "packaging/icons/icon-64.png",
+  "packaging/icons/icon-128.png",
+  "packaging/icons/icon-256.png",
+  "packaging/icons/icon-512.png",
+]
+outDir = "target/packages"
+binariesDir = "target/release"
+# Bundled widgets first (they ship next to the binaries), then the release binaries.
+beforePackagingCommand = "cargo xtask plugins && cargo build --release -p opennexusd -p opennexus-studio"
+
+# The studio gets the shortcut; the daemon runs in the background.
+binaries = [
+    { path = "opennexus-studio", main = true },
+    { path = "opennexusd" },
+]
+
+# Windows: <install>/plugins, macOS: Contents/Resources/plugins,
+# Linux: /usr/lib/opennexus-studio/plugins (all searched by opennexus_plugin_host::runtime::plugin_dirs).
+resources = [{ src = "target/plugins", target = "plugins" }]
+
+[nsis]
+template = "packaging/windows/installer.nsi"
+installMode = "currentUser"
+compression = "lzma"
+
+[deb]
+depends = ["libudev1", "libxdo3", "libgtk-3-0", "libxkbcommon0", "libgl1"]
+section = "utils"
+files = { "packaging/udev/70-opennexus.rules" = "/usr/lib/udev/rules.d/70-opennexus.rules" }
+
+[appimage]
+files = { "packaging/udev/70-opennexus.rules" = "/usr/share/opennexus/70-opennexus.rules" }
+
+[macos]
+minimumSystemVersion = "11.0"
+# Adds NSAppleEventsUsageDescription (Now Playing talks to Spotify/Music over AppleScript).
+infoPlistPath = "packaging/macos/Info.plist"
+# Ad-hoc signature for the whole bundle. Without it only the binaries carry the linker's
+# signature, and macOS calls a downloaded copy "damaged" with no way to open it; ad-hoc signed,
+# it gets the usual "could not verify" dialog and Privacy & Security → Open Anyway.
+signingIdentity = "-"
+entitlements = "packaging/macos/entitlements.plist"

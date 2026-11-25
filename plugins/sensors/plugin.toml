@@ -1,0 +1,44 @@
+id = "sensors"
+name = "Sensors"
+version = "0.1.0"
+api = "0.1"
+description = "CPU / GPU / memory usage and temperatures, with a history graph when wide"
+min_slots = 1
+max_slots = 6
+capabilities = ["sensors"]
+
+[[settings]]
+key = "sensor"
+label = "Sensor"
+type = "choice"
+default = "cpu.usage"
+choices = [
+  { value = "cpu.usage", label = "CPU usage" },
+  { value = "mem.usage", label = "Memory usage" },
+  { value = "mem.used", label = "Memory used" },
+  { value = "gpu0.usage", label = "GPU usage" },
+  { value = "gpu0.temp", label = "GPU temperature" },
+]
+
+[[settings]]
+key = "label"
+label = "Label"
+type = "text"
+default = ""
+help = "Leave empty to use the sensor's own name."
+
+[[settings]]
+key = "color"
+label = "Colour"
+type = "color"
+default = "#0a84ff"
+
+[[settings]]
+key = "interval_ms"
+label = "Refresh every"
+type = "number"
+default = 1000
+min = 500
+max = 10000
+step = 500
+unit = "ms"

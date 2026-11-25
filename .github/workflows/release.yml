@@ -1,0 +1,93 @@
+name: Release
+# Push a tag like v0.1.0 (matching `version` in Packager.toml) to build the packages on all
+# three OSes and attach them to a *draft* GitHub release. Publishing the draft stays a
+# manual step. Run it by hand (workflow_dispatch) to get the packages as artifacts only.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            formats: nsis
+          # The oldest supported Ubuntu runner, so the AppImage runs on older glibc too.
+          - os: ubuntu-22.04
+            formats: deb,appimage
+          - os: macos-latest
+            formats: app,dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Linux deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudev-dev pkg-config libxdo-dev libgtk-3-dev libxkbcommon-dev libwayland-dev
+      - name: Check the tag matches Packager.toml
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(sed -n 's/^version = "\(.*\)"/\1/p' Packager.toml)"
+          test "$want" = "$have" || { echo "tag v$want but Packager.toml says $have"; exit 1; }
+      - name: Install cargo-packager
+        run: cargo install cargo-packager --version 0.11.8 --locked
+      - name: Package
+        env:
+          # linuxdeploy is itself an AppImage; runners have no FUSE.
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: cargo packager -c Packager.toml --release --formats ${{ matrix.formats }}
+      - name: Add the .deb postinst (udev trigger)
+        if: runner.os == 'Linux'
+        run: packaging/linux/add-deb-postinst.sh target/packages/*.deb
+      - name: Name the packages after the product
+        shell: bash
+        run: |
+          mkdir dist
+          for f in target/packages/*; do
+            base="$(basename "$f")"
+            case "$base" in .*) continue ;; esac
+            new="${base/opennexus-studio/OpenNexus}"
+            if [ -d "$f" ]; then
+              # macOS .app bundle: zip it so it survives the artifact upload.
+              (cd target/packages && zip -qry "../../dist/${new}.zip" "$base")
+            else
+              cp "$f" "dist/$new"
+            fi
+          done
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: dist/*
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*
+          body: |
+            OpenNexus ${{ github.ref_name }}. Not affiliated with Corsair.
+
+            - **Windows:** `OpenNexus_*_x64-setup.exe` (per-user install; starts the daemon and registers it at login). Quit iCUE first.
+            - **Linux:** `.deb` (installs the udev rule; replug the Nexus once) or `.AppImage` (install the udev rule by hand, see docs/packaging.md).
+            - **macOS:** `.dmg` or zipped `.app`, ad-hoc signed, not notarized: the first launch needs System Settings → Privacy & Security → Open Anyway.

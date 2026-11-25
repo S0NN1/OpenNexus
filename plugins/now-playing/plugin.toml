@@ -1,0 +1,32 @@
+id = "now-playing"
+name = "Now Playing"
+version = "0.1.0"
+api = "0.1"
+description = "Current track from Spotify (or any player): album art, scrolling title, progress. Tap = play/pause, hold = next."
+min_slots = 1
+max_slots = 6
+capabilities = ["media"]
+
+[[settings]]
+key = "source"
+label = "Player"
+type = "choice"
+default = "spotify"
+choices = [{ value = "spotify", label = "Spotify" }, { value = "", label = "Any player" }]
+
+[[settings]]
+key = "color"
+label = "Progress colour"
+type = "color"
+default = "auto"
+auto = "Match the album art"
+
+[[settings]]
+key = "scroll_speed"
+label = "Title scroll speed"
+type = "number"
+default = 30
+min = 10
+max = 120
+step = 5
+unit = "px/s"

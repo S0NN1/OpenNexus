@@ -1,0 +1,15 @@
+[package]
+name = "opennexus-plugin-aurora"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+opennexus-plugin-sdk = { path = "../../crates/opennexus-plugin-sdk" }

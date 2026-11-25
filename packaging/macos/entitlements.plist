@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Code-signing entitlements for OpenNexus.app (Packager.toml, [macos]). The binaries are
+     signed with the hardened runtime, which blocks Apple events unless this is granted:
+     the Now Playing widget reads Spotify/Music over AppleScript, and it kills the process on
+     the first jump into JIT code: wasmtime (cranelift) compiles widget plugins with plain
+     mmap + mprotect, not MAP_JIT, so allow-jit alone is not enough. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>

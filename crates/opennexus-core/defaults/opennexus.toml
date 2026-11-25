@@ -1,0 +1,16 @@
+# OpenNexus app settings. Edits are picked up live by opennexusd.
+schema_version = 1
+
+# Backlight 0..=100
+brightness = 70
+
+# Animation frame cap (1..=60)
+max_fps = 30
+
+# Profile shown at start (default: first alphabetically)
+# active_profile = "Default"
+
+# Switch profile while an app is in the foreground (first match wins):
+# [[auto_switch]]
+# app = "game.exe"
+# profile = "Gaming"

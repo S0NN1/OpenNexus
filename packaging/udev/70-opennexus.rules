@@ -1,0 +1,3 @@
+# OpenNexus: allow the logged-in user to access the iCUE Nexus hidraw nodes
+# Must sort before 73-seat-late.rules, which turns the uaccess tag into a user ACL.
+KERNEL=="hidraw*", ATTRS{idVendor}=="1b1c", ATTRS{idProduct}=="1b8e", TAG+="uaccess"

@@ -1,0 +1,18 @@
+# The strip's look for the standard Light appearance (`appearance = "light"`). Only strip
+# colours: the studio keeps the standard light tokens. The strip stays dark (it reads best
+# on the panel) and takes the studio's saffron: outlines and pressed fills of buttons without
+# their own accent, and the current page dot.
+
+name = "Light"
+base = "light"
+
+[strip]
+strip-bg = "#0c0c0e"
+strip-button = "#1f2024"
+strip-button-pressed = "#f2a93b"   # saffron: pressed labels turn dark for contrast
+strip-text = "#ffffff"
+strip-text-secondary = "#9c9ca3"
+strip-accent = "#f2a93b"           # saffron, the studio's tape colour
+strip-dot = "#ffffff59"
+strip-dot-active = "#f2a93b"
+strip-track = "#ffffff2e"

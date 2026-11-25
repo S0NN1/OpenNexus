@@ -1,0 +1,6 @@
+﻿id = "hostile"
+name = "Hostile test plugin"
+version = "0.0.0"
+api = "0.1"
+description = "Misbehaves on purpose to test sandbox limits. Never shipped."
+capabilities = ["clock", "sensors"]

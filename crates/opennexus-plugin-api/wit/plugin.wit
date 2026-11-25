@@ -1,0 +1,243 @@
+/// OpenNexus widget plugin API.
+///
+/// A widget is a WebAssembly component that draws into its slice of the 640×48 strip.
+/// It never touches the OS: everything goes through the host imports below, which are
+/// gated by the capabilities declared in `plugin.toml` and granted by the user.
+/// Calls are metered (fuel) and memory is capped; a misbehaving widget is disabled,
+/// never the daemon.
+package opennexus:plugin@0.1.0;
+
+interface types {
+    /// Straight (non-premultiplied) sRGB colour.
+    record color { r: u8, g: u8, b: u8, a: u8 }
+
+    enum align { start, center, end }
+
+    /// Rectangle in widget-local pixels (origin = widget's top-left).
+    record rect { x: f32, y: f32, w: f32, h: f32 }
+
+    record fill-rect { rect: rect, radius: f32, color: color }
+    record stroke-rect { rect: rect, radius: f32, width: f32, color: color }
+    record circle { cx: f32, cy: f32, r: f32, color: color }
+    record line { x0: f32, y0: f32, x1: f32, y1: f32, width: f32, color: color }
+
+    /// Single-line text. `x` is the anchor for `align`; `y` is the vertical centre.
+    record text {
+        text: string,
+        x: f32,
+        y: f32,
+        size: f32,
+        color: color,
+        align: align,
+    }
+
+    /// Raw straight-alpha RGBA pixels, drawn scaled into `dest`.
+    record image {
+        width: u32,
+        height: u32,
+        rgba: list<u8>,
+        dest: rect,
+    }
+
+    /// Ops are applied in order and clipped to the widget.
+    variant draw-op {
+        fill-rect(fill-rect),
+        stroke-rect(stroke-rect),
+        circle(circle),
+        line(line),
+        text(text),
+        image(image),
+        /// Intersect the clip with this rect until the matching pop-clip.
+        push-clip(rect),
+        pop-clip,
+    }
+
+    enum touch-kind { press, release, tap, hold }
+
+    /// `x` is widget-local.
+    record touch { kind: touch-kind, x: f32 }
+
+    enum log-level { error, warn, info, debug }
+
+    /// Local wall-clock time (capability `clock`).
+    record local-time {
+        year: s32,
+        month: u8,
+        day: u8,
+        hour: u8,
+        minute: u8,
+        second: u8,
+        millisecond: u16,
+        /// 0 = Monday … 6 = Sunday.
+        weekday: u8,
+    }
+
+    /// Now-playing state of one player (capability `media`).
+    record media-info {
+        title: string,
+        artist: string,
+        album: string,
+        /// Player app id, e.g. "Spotify.exe".
+        source: string,
+        playing: bool,
+        /// Interpolated playback position.
+        position-ms: u64,
+        duration-ms: u64,
+        /// Changes when the track changes; use it to cache art and trigger transitions.
+        track-key: u64,
+    }
+
+    enum media-command { play-pause, next, prev }
+
+    /// Square album art, straight RGBA (capability `media`).
+    record art { width: u32, height: u32, rgba: list<u8> }
+
+    /// One sensor value (capability `sensors`).
+    record reading {
+        /// Stable id, e.g. "cpu.usage", "gpu0.temp", "mem.used".
+        id: string,
+        /// Human label, e.g. "CPU", "RTX 3070".
+        label: string,
+        value: f32,
+        /// e.g. "%", "°C", "GB".
+        unit: string,
+    }
+
+    /// An HTTP request (capability `http`, API 0.2).
+    record http-request {
+        /// GET, POST, PUT, PATCH, DELETE or HEAD.
+        method: string,
+        /// With `connection` "": an absolute `http(s)://` URL on a host in `[network] hosts`.
+        /// With a connection: the path (and query) on its address, e.g. "/api/states".
+        url: string,
+        /// A connection the user picked in this element's settings (a `connection` setting),
+        /// or "". The host adds its address and credentials.
+        connection: string,
+        headers: list<tuple<string, string>>,
+        body: list<u8>,
+    }
+
+    /// Any status is a response; only failing to get one is an error.
+    record http-response {
+        status: u16,
+        headers: list<tuple<string, string>>,
+        /// At most 1 MiB; a larger response is an error.
+        body: list<u8>,
+    }
+
+    /// An MQTT message on a subscription (capability `mqtt`, API 0.2).
+    record mqtt-message {
+        connection: string,
+        topic: string,
+        payload: list<u8>,
+        retained: bool,
+    }
+
+    /// Something that happened on a WebSocket (capability `websocket`, API 0.2).
+    variant ws-event {
+        /// Connected (for OBS and Home Assistant connections: and logged in by the host).
+        open,
+        text(string),
+        /// Gone, and why. The socket is forgotten after this.
+        closed(string),
+    }
+
+    /// A live value from a connection (API 0.2), the same kind a button's live state reads.
+    record watch-spec {
+        /// A connection the user picked in this element's settings.
+        connection: string,
+        /// MQTT: a topic (or filter) within `[network] subscribe`. Home Assistant: an entity
+        /// id. OBS: `streaming`, `recording`, `scene` or `muted:<input>`. HTTP: a path to
+        /// poll. WebSocket: a message to send once connected (often "").
+        source: string,
+        /// JSON pointer into the value, e.g. "/attributes/temperature"; "" for all of it (an
+        /// entity's state for Home Assistant).
+        pointer: string,
+        /// HTTP: seconds between polls (0 = 30).
+        interval-s: u32,
+    }
+}
+
+interface host {
+    use types.{log-level, local-time, reading, media-info, media-command, art, http-request,
+        http-response, mqtt-message, ws-event, watch-spec};
+
+    /// Always available.
+    log: func(level: log-level, message: string);
+    /// Width in pixels of `text` at `size` px in the strip font. Always available.
+    measure-text: func(text: string, size: f32) -> f32;
+    /// Monotonic milliseconds since the widget was created. Always available.
+    uptime-ms: func() -> u64;
+    /// True when the user asked for reduced motion (OpenNexus setting, or the OS setting it
+    /// follows). Skip decorative movement: no scrolling text, no slides or fades; change
+    /// content in place instead. Always available.
+    prefers-reduced-motion: func() -> bool;
+    /// Capability `clock`; returns none when not granted.
+    now: func() -> option<local-time>;
+    /// Capability `sensors`; returns an empty list when not granted. Only readings whose id
+    /// starts with `prefix` are returned ("" = all); pass the narrowest prefix you need, since
+    /// the host loads backends (e.g. the GPU driver library) only for requested groups.
+    sensors: func(prefix: string) -> list<reading>;
+
+    /// Capability `media`. `source-filter` is a case-insensitive substring of the player's
+    /// app id ("spotify"), or "" for any player; a playing session is preferred.
+    media-now: func(source-filter: string) -> option<media-info>;
+    /// Capability `media`. Art of the session `media-now` returns; call it only when
+    /// `track-key` changes and cache the result.
+    media-art: func(source-filter: string) -> option<art>;
+    /// Capability `media`. Play/pause, next or previous on that session.
+    media-control: func(command: media-command, source-filter: string);
+
+    // Connections (API 0.2). Nothing here blocks: start a request, then pick the result up
+    // in a later `update`. The host calls `update` early when something arrives, so return
+    // a long interval (or none) instead of polling fast. They work on the strip only; in the
+    // studio's preview they fail with an explanation.
+    //
+    // Per plugin instance: 4 HTTP requests in flight and 10 started per second, 64 queued
+    // messages (the oldest dropped first) and 2 open sockets.
+
+    /// Capability `http`. Start a request; returns its id.
+    http-send: func(request: http-request) -> result<u64, string>;
+    /// The outcome of request `id`, once; none while it is still running.
+    http-result: func(id: u64) -> option<result<http-response, string>>;
+
+    /// Capability `mqtt`. Receive messages on `connection` matching `filter` (within
+    /// `[network] subscribe`); retained ones arrive at once.
+    mqtt-subscribe: func(connection: string, filter: string) -> result<_, string>;
+    /// Capability `mqtt`. Publish (QoS 0) on a topic within `[network] publish`.
+    mqtt-publish: func(connection: string, topic: string, payload: list<u8>, retain: bool) -> result<_, string>;
+    /// Capability `mqtt`. Messages received since the last call, oldest first.
+    mqtt-take: func() -> list<mqtt-message>;
+
+    /// Capability `websocket`. Open a socket to a `ws(s)://` URL on a host in
+    /// `[network] hosts`, or to a WebSocket, OBS or Home Assistant connection the user
+    /// picked. Returns its handle.
+    ws-open: func(target: string) -> result<u32, string>;
+    ws-send: func(socket: u32, text: string) -> result<_, string>;
+    /// What happened since the last call.
+    ws-take: func(socket: u32) -> list<ws-event>;
+    ws-close: func(socket: u32);
+
+    /// The current value of a live source, registering it on first use; none until it
+    /// arrives and while the connection is down. Needs `mqtt` for MQTT connections, `http`
+    /// for HTTP ones and `websocket` for WebSocket, OBS and Home Assistant ones.
+    watch: func(spec: watch-spec) -> option<string>;
+}
+
+world widget {
+    use types.{draw-op, touch};
+    import host;
+
+    /// Called once with the element's `settings` table encoded as JSON.
+    export init: func(settings-json: string) -> result<_, string>;
+
+    /// Advance the widget's state. Returns milliseconds until it next needs a redraw (e.g. 1000 for
+    /// a clock, 33 while animating), or none to wait for a touch or a connection event.
+    export update: func() -> option<u32>;
+
+    /// Draw the widget at the given pixel size.
+    export render: func(width: u32, height: u32) -> list<draw-op>;
+
+    /// Return true to request a redraw.
+    export on-touch: func(touch: touch) -> bool;
+}

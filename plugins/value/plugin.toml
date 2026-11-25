@@ -1,0 +1,77 @@
+id = "value"
+name = "Value"
+version = "0.1.0"
+api = "0.2"
+description = "One live value from a connection: an MQTT topic, a Home Assistant entity, OBS, a polled REST API or a WebSocket, with a history graph when wide"
+min_slots = 1
+max_slots = 6
+capabilities = ["http", "mqtt", "websocket"]
+
+[network]
+# It reads whatever topic the person types; the connection is theirs.
+subscribe = ["#"]
+
+[[settings]]
+key = "connection"
+label = "Connection"
+type = "connection"
+
+[[settings]]
+key = "source"
+label = "Source"
+type = "text"
+default = ""
+help = "MQTT: a topic. Home Assistant: an entity id. OBS: recording, streaming or scene. HTTP: a path to poll. WebSocket: a message to send once connected."
+
+[[settings]]
+key = "pointer"
+label = "Part of the value"
+type = "text"
+default = ""
+help = "A JSON pointer such as /main/temp, or /attributes/temperature for Home Assistant. Empty: all of it."
+
+[[settings]]
+key = "label"
+label = "Label"
+type = "text"
+default = ""
+help = "Leave empty to use the source's name."
+
+[[settings]]
+key = "unit"
+label = "Unit"
+type = "text"
+default = ""
+help = "Shown after a number, such as °C or W."
+
+[[settings]]
+key = "decimals"
+label = "Decimals"
+type = "number"
+default = -1
+min = -1
+max = 4
+step = 1
+help = "-1 shows numbers as they arrive."
+
+[[settings]]
+key = "color"
+label = "Graph colour"
+type = "color"
+default = "#0a84ff"
+
+[[settings]]
+key = "graph"
+label = "History graph when wide"
+type = "switch"
+default = true
+
+[[settings]]
+key = "interval"
+label = "Check every (HTTP)"
+type = "number"
+default = 30
+min = 1
+max = 3600
+step = 1
+unit = "s"

@@ -1,0 +1,50 @@
+# One Dark for OpenNexus, after the Atom editor's One Dark syntax and UI themes (MIT).
+# A complete example: every colour token is set. A theme of your own can set only the
+# tokens it wants to change; the rest come from `base`. See docs/themes.md.
+
+name = "One Dark"
+base = "dark"
+
+[studio]
+bg-canvas = "#21252b"
+bg-surface = "#282c34"
+bg-surface-raised = "#2c313a"
+bg-sidebar = "#1e2227"
+bg-control = "#333842"
+bg-control-hover = "#3e4451"
+bg-selected = "#2f3d57"
+text-primary = "#abb2bf"
+text-secondary = "#828997"
+text-tertiary = "#5c6370"
+text-on-accent = "#21252b"
+separator = "#3b4048"
+edge-highlight = "#ffffff10"
+accent = "#61afef"            # blue
+accent-hover = "#7cbcf2"
+success = "#98c379"           # green
+warning = "#e5c07b"           # yellow
+warning-bg = "#3d3423"
+danger = "#e06c75"            # red
+scrim = "#00000085"
+tape-saffron = "#d19a66"      # orange
+tape-on-saffron = "#21252b"
+tape-teal = "#56b6c2"         # cyan
+tape-indigo = "#c678dd"       # purple
+tape-brick = "#e06c75"        # red
+tape-graphite = "#7f848e"
+tape-on-hue = "#21252b"
+tape-neutral = "#3e4451"
+tape-on-neutral = "#abb2bf"
+
+[strip]
+# Labels and icons left white use strip-text; buttons without their own accent get a
+# strip-accent outline.
+strip-bg = "#282c34"
+strip-button = "#353b45"
+strip-button-pressed = "#4b5263"
+strip-text = "#abb2bf"
+strip-text-secondary = "#828997"
+strip-accent = "#61afef"          # blue
+strip-dot = "#61afef66"
+strip-dot-active = "#61afef"
+strip-track = "#abb2bf2e"

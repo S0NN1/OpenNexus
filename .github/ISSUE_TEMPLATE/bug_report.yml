@@ -1,0 +1,56 @@
+# Filled in by "Report a problem" (studio Device page, or the tray menu): it opens this form
+# with `version`, `os`, `device` and `logs` prefilled through the URL, so keep those ids.
+name: Bug report
+description: Something on the strip or in the studio doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The quickest way to file this is **Report a problem** on the
+        studio's Device page (or in the tray menu): it fills in the details below and saves a
+        zip of the logs you can drag into this issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the studio
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: OpenNexus version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "windows 11 (x86_64)"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Strip
+      description: Connected, and its firmware, or why it isn't.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Recent log lines
+      description: The end of the daemon log. Attach the whole report zip below for more.
+      render: text
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Report zip and screenshots
+      description: Drag the `opennexus-report-….zip` here, plus any screenshots.

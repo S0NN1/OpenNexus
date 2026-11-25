@@ -1,0 +1,17 @@
+# The strip's look for the standard Dark appearance (`appearance = "dark"`). Only strip
+# colours: the studio keeps the standard dark tokens. Deeper black than the default strip,
+# with a subtle blue outline on buttons that have no accent of their own.
+
+name = "Dark"
+base = "dark"
+
+[strip]
+strip-bg = "#050507"
+strip-button = "#16171b"
+strip-button-pressed = "#2c2e36"
+strip-text = "#f2f2f5"
+strip-text-secondary = "#8e8e96"
+strip-accent = "#3b4c94"
+strip-dot = "#ffffff40"
+strip-dot-active = "#7f96ff"
+strip-track = "#ffffff2e"

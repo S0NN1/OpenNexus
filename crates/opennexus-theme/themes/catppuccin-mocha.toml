@@ -1,0 +1,50 @@
+# Catppuccin Mocha for OpenNexus (palette: https://catppuccin.com/palette, MIT).
+# A complete example: every colour token is set. A theme of your own can set only the
+# tokens it wants to change; the rest come from `base`. See docs/themes.md.
+
+name = "Catppuccin Mocha"
+base = "dark"
+
+[studio]
+bg-canvas = "#181825"         # mantle
+bg-surface = "#1e1e2e"        # base
+bg-surface-raised = "#313244" # surface0
+bg-sidebar = "#11111b"        # crust
+bg-control = "#313244"        # surface0
+bg-control-hover = "#45475a"  # surface1
+bg-selected = "#45475a"       # surface1
+text-primary = "#cdd6f4"      # text
+text-secondary = "#a6adc8"    # subtext0
+text-tertiary = "#7f849c"     # overlay1
+text-on-accent = "#11111b"    # crust: dark text on the pastel accent
+separator = "#313244"         # surface0
+edge-highlight = "#ffffff14"
+accent = "#cba6f7"            # mauve
+accent-hover = "#b4befe"      # lavender
+success = "#a6e3a1"           # green
+warning = "#f9e2af"           # yellow
+warning-bg = "#3b3528"
+danger = "#f38ba8"            # red
+scrim = "#11111b85"
+tape-saffron = "#fab387"      # peach
+tape-on-saffron = "#11111b"
+tape-teal = "#94e2d5"         # teal
+tape-indigo = "#b4befe"       # lavender
+tape-brick = "#eba0ac"        # maroon
+tape-graphite = "#9399b2"     # overlay2
+tape-on-hue = "#11111b"
+tape-neutral = "#45475a"      # surface1
+tape-on-neutral = "#cdd6f4"
+
+[strip]
+# Labels and icons left white use strip-text; buttons without their own accent get a
+# strip-accent outline.
+strip-bg = "#1e1e2e"              # base
+strip-button = "#313244"          # surface0
+strip-button-pressed = "#585b70"  # surface2
+strip-text = "#cdd6f4"            # text
+strip-text-secondary = "#a6adc8"  # subtext0
+strip-accent = "#cba6f7"          # mauve
+strip-dot = "#cba6f766"
+strip-dot-active = "#cba6f7"
+strip-track = "#cdd6f42e"

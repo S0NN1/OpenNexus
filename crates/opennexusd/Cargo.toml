@@ -1,0 +1,53 @@
+[package]
+name = "opennexusd"
+description = "OpenNexus background daemon: drives the iCUE Nexus strip"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crossbeam-channel = "0.5.17"
+ctrlc = "3.5.2"
+enigo = "0.6.1"
+env_logger = "0.11.11"
+log = "0.4.35"
+notify-debouncer-mini = "0.7.0"
+open = "5.4.5"
+opennexus-core = { path = "../opennexus-core" }
+opennexus-connectors = { path = "../opennexus-connectors" }
+opennexus-device = { path = "../opennexus-device" }
+opennexus-render = { path = "../opennexus-render" }
+opennexus-theme = { path = "../opennexus-theme" }
+opennexus-plugin-host = { path = "../opennexus-plugin-host" }
+opennexus-providers = { path = "../opennexus-providers" }
+opennexus-ipc = { path = "../opennexus-ipc" }
+opennexus-report = { path = "../opennexus-report" }
+auto-launch = "0.6.0"
+serde_json = "1.0.154"
+toml = "1.2.1"
+
+# Windows-only: tray, foreground-app detection (Win32 shims + process names).
+[target."cfg(windows)".dependencies]
+tray-icon = "0.26.1"
+opennexus-platform = { path = "../opennexus-platform" }
+sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
+
+# Linux: foreground app over X11/XWayland (pure Rust); tray over D-Bus.
+# macOS: foreground app (CGWindowList shim + process names), tray in an NSApplication loop.
+[target.'cfg(target_os = "macos")'.dependencies]
+tray-icon = "0.26.1"
+opennexus-platform = { path = "../opennexus-platform" }
+sysinfo = { version = "0.40.4", default-features = false, features = ["system"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+opennexus-platform = { path = "../opennexus-platform" }
+x11rb = "0.13.2"
+# Tray as a D-Bus StatusNotifierItem on the async-io zbus runtime (no GTK, no tokio).
+ksni = { version = "0.3.7", default-features = false, features = ["async-io", "blocking"] }
+
+[dev-dependencies]
+opennexus-pack = { path = "../opennexus-pack" }

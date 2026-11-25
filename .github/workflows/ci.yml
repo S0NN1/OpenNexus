@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - name: Linux deps (hidapi)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev pkg-config
+      - name: Linux deps (tray / input emulation / studio GUI and file dialogs)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libxdo-dev libgtk-3-dev libxkbcommon-dev libwayland-dev
+      - run: cargo fmt --all --check
+      - name: Build plugin components
+        run: cargo xtask plugins
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
