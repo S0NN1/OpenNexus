@@ -9,3 +9,12 @@
 /.github/agents/impeccable-*.agent.md
 /.github/hooks/impeccable.json
 /.claude/skills/impeccable/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
