@@ -15,6 +15,7 @@ packaging/linux/add-deb-postinst.sh target/packages/*.deb   # Linux only
 - **Always pass `-c Packager.toml`.** Without it, cargo-packager searches the tree for every `packager.toml`, including any in nested git worktrees.
 - **Each OS builds its own formats.** Windows makes the NSIS setup, Linux the `.deb` and AppImage, and macOS the `.app` and `.dmg`. Use `--formats nsis` and similar to build only some of them.
 - **The first run downloads tools.** cargo-packager fetches NSIS (Windows) or linuxdeploy (Linux) into its cache.
+- **AppImage fails with a permissions error?** cargo-packager 0.11.8 caches `AppRun` with mode 0764, which current appimagetool rejects. Run `chmod 755 ~/.cache/.cargo-packager/AppImage/AppRun-x86_64` and package again. The release workflow puts a correct copy in the cache first.
 - **The `.deb` needs a second step.** cargo-packager 0.11.8 cannot add Debian maintainer scripts, so [`packaging/linux/add-deb-postinst.sh`](../packaging/linux/add-deb-postinst.sh) repacks the `.deb` with [`packaging/linux/postinst`](../packaging/linux/postinst). The release workflow runs it too.
 
 ## What each package contains
